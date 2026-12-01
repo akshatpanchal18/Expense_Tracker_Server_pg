@@ -1,23 +1,45 @@
 model User {
-    id            String @id @default(uuid())
-    email         String @unique
-    password_hash String
+    id                   String  @id @default(uuid())
+    email                String  @unique
+    isOnboardingComplete Boolean @default(false)
+
+    name    String?
+    contact String?
 
     is_deleted Boolean   @default(false)
     deletedAt  DateTime?
 
-    createdAt DateTime  @default(now())
-    updatedAt DateTime  @updatedAt
-    sessions  Session[]
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    sessions Session[]
+}
+
+model EmailOtp {
+    id    String @id @default(uuid())
+    email String @unique
+
+    otp_hash  String
+    expiresAt DateTime
+
+    attempts   Int       @default(0)
+    consumedAt DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([expiresAt])
 }
 
 model Session {
-    id          String   @id @default(uuid())
-    user_id     String
-    user        User     @relation(fields: [user_id], references: [id])
+    id      String @id @default(uuid())
+    user_id String
+    user    User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
     secret_hash String
     expiresAt   DateTime
     is_expired  Boolean  @default(false)
-    createdAt   DateTime @default(now())
-    updatedAt   DateTime @updatedAt
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 }
